@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Calculadora Retrô Mobile</title>
+  <style>
+    /* Reset & Fontes Retrô */
+    @import url('https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #1a1a1a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'Share Tech Mono', monospace;
+      padding: 12px;
+    }
+
+    /* Corpo da Calculadora (Plástico Bege Vintage) */
+    .calculator {
+      width: 100%;
+      max-width: 380px;
+      background: linear-gradient(145deg, #e6decb, #c2b8a3);
+      border-radius: 18px;
+      padding: 20px 16px;
+      box-shadow: 
+        0 20px 40px rgba(0,0,0,0.6),
+        inset 0 2px 4px rgba(255,255,255,0.8),
+        inset 0 -4px 6px rgba(0,0,0,0.25);
+      border: 2px solid #b5a990;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+
+    /* Placa Metálica / Logo Retrô */
+    .brand-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px;
+    }
+
+    .brand-logo {
+      font-family: 'VT323', monospace;
+      font-size: 1.2rem;
+      color: #554f43;
+      letter-spacing: 1.5px;
+      font-weight: bold;
+      text-transform: uppercase;
+      text-shadow: 1px 1px 0px rgba(255,255,255,0.5);
+    }
+
+    .solar-panel {
+      width: 60px;
+      height: 16px;
+      background: linear-gradient(180deg, #3d2b1f, #1a100a);
+      border: 1px solid #7a6b58;
+      border-radius: 3px;
+      display: flex;
+      gap: 4px;
+      padding: 2px;
+    }
+
+    .solar-cell {
+      flex: 1;
+      background: rgba(255,255,255,0.05);
+      border-right: 1px solid #2a1a0e;
+    }
+
+    /* Visor VFD (Verde Neon) */
+    .display-container {
+      background: #0d1a0d;
+      border: 3px inset #8a7e68;
+      border-radius: 8px;
+      padding: 10px 14px;
+      box-shadow: inset 0 3px 8px rgba(0,0,0,0.8);
+      position: relative;
+    }
+
+    .display-screen {
+      color: #33ff33;
+      font-family: 'VT323', monospace;
+      font-size: 2.8rem;
+      text-align: right;
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      text-shadow: 0 0 8px rgba(51, 255, 51, 0.6);
+      letter-spacing: 2px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    /* Painel Expansível de Funções Científicas */
+    .exp-panel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: #a39780;
+      padding: 0 8px;
+      border-radius: 8px;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .exp-panel.open {
+      max-height: 120px;
+      padding: 8px;
+    }
+
+    /* Teclado Principal */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    /* Estilização dos Botões Físicos */
+    button {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1.2rem;
+      font-weight: bold;
+      padding: 14px 0;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.05s ease;
+      position: relative;
+      outline: none;
+      
+      /* Efeito 3D Tecla Plástica */
+      background: linear-gradient(180deg, #f0ebd8, #d0c8b0);
+      color: #2c2821;
+      box-shadow: 
+        0 4px 0 #8c826d,
+        0 5px 6px rgba(0,0,0,0.3);
+    }
+
+    button:active {
+      transform: translateY(3px);
+      box-shadow: 
+        0 1px 0 #8c826d,
+        0 2px 3px rgba(0,0,0,0.3);
+    }
+
+    /* Botões Científicos */
+    button.sci-btn {
+      font-size: 0.95rem;
+      padding: 8px 0;
+      background: linear-gradient(180deg, #8a8275, #6e675b);
+      color: #fff;
+      box-shadow: 0 3px 0 #4a453d;
+    }
+    button.sci-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #4a453d;
+    }
+
+    /* Botão EXP (Destaque Laranja/Vermelho Retro) */
+    button.exp-toggle {
+      background: linear-gradient(180deg, #e67e22, #d35400);
+      color: #fff;
+      box-shadow: 0 4px 0 #a04000;
+    }
+
+    /* Botões de Operação Básica */
+    button.op-btn {
+      background: linear-gradient(180deg, #4a5568, #2d3748);
+      color: #edf2f7;
+      box-shadow: 0 4px 0 #1a202c;
+    }
+
+    /* Botão Clear/Reset (Amarelo Retro) */
+    button.clear-btn {
+      background: linear-gradient(180deg, #f6e05e, #d69e2e);
+      color: #1a202c;
+      box-shadow: 0 4px 0 #975a16;
+    }
+
+    /* Botão Igual (Azul Clássico) */
+    button.equals-btn {
+      background: linear-gradient(180deg, #3182ce, #2b6cb0);
+      color: #fff;
+      box-shadow: 0 4px 0 #1a365d;
+    }
+
+    /* Layout do Zero */
+    .span-2 {
+      grid-column: span 2;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calculator">
+    <!-- Topo / Marca -->
+    <div class="brand-header">
+      <div class="brand-logo">TEXAS-86 MODULAR</div>
+      <div class="solar-panel">
+        <div class="solar-cell"></div>
+        <div class="solar-cell"></div>
+        <div class="solar-cell"></div>
+      </div>
+    </div>
+
+    <!-- Visor -->
+    <div class="display-container">
+      <input type="text" id="display" class="display-screen" value="0" readonly />
+    </div>
+
+    <!-- Módulo Expansível (Funções Avançadas) -->
+    <div class="exp-panel" id="expPanel">
+      <button class="sci-btn" onclick="execSci('sin')">sin</button>
+      <button class="sci-btn" onclick="execSci('cos')">cos</button>
+      <button class="sci-btn" onclick="execSci('sqrt')">√x</button>
+      <button class="sci-btn" onclick="execSci('pow')">x²</button>
+      <button class="sci-btn" onclick="execSci('log')">log</button>
+      <button class="sci-btn" onclick="appendChar('Math.PI')">π</button>
+      <button class="sci-btn" onclick="appendChar('(')">(</button>
+      <button class="sci-btn" onclick="appendChar(')')">)</button>
+    </div>
+
+    <!-- Teclado Principal -->
+    <div class="keypad">
+      <!-- Linha 1 -->
+      <button class="exp-toggle" onclick="toggleExp()">EXP</button>
+      <button class="clear-btn" onclick="clearDisplay()">AC</button>
+      <button class="op-btn" onclick="deleteChar()">DEL</button>
+      <button class="op-btn" onclick="appendChar('/')">÷</button>
+
+      <!-- Linha 2 -->
+      <button onclick="appendChar('7')">7</button>
+      <button onclick="appendChar('8')">8</button>
+      <button onclick="appendChar('9')">9</button>
+      <button class="op-btn" onclick="appendChar('*')">×</button>
+
+      <!-- Linha 3 -->
+      <button onclick="appendChar('4')">4</button>
+      <button onclick="appendChar('5')">5</button>
+      <button onclick="appendChar('6')">6</button>
+      <button class="op-btn" onclick="appendChar('-')">-</button>
+
+      <!-- Linha 4 -->
+      <button onclick="appendChar('1')">1</button>
+      <button onclick="appendChar('2')">2</button>
+      <button onclick="appendChar('3')">3</button>
+      <button class="op-btn" onclick="appendChar('+')">+</button>
+
+      <!-- Linha 5 -->
+      <button onclick="appendChar('0')">0</button>
+      <button onclick="appendChar('.')">.</button>
+      <button class="equals-btn span-2" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    const expPanel = document.getElementById('expPanel');
+    let isCalculated = false;
+
+    // Toggle do Módulo Expansível
+    function toggleExp() {
+      expPanel.classList.toggle('open');
+    }
+
+    // Inserir caracteres no visor
+    function appendChar(val) {
+      if (display.value === '0' || display.value === 'Erro' || isCalculated) {
+        if (['+', '-', '*', '/'].includes(val)) {
+          isCalculated = false;
+        } else {
+          display.value = '';
+          isCalculated = false;
+        }
+      }
+
+      if (val === 'Math.PI') {
+        display.value += '3.14159';
+      } else {
+        display.value += val;
+      }
+    }
+
+    // Limpar Visor
+    function clearDisplay() {
+      display.value = '0';
+      isCalculated = false;
+    }
+
+    // Apagar último dígito
+    function deleteChar() {
+      if (isCalculated || display.value === 'Erro') {
+        clearDisplay();
+        return;
+      }
+      display.value = display.value.slice(0, -1);
+      if (display.value === '') display.value = '0';
+    }
+
+    // Processamento de Funções Científicas
+    function execSci(func) {
+      try {
+        let currentNum = parseFloat(display.value);
+        if (isNaN(currentNum)) return;
+
+        let result = 0;
+        switch(func) {
+          case 'sin': result = Math.sin(currentNum); break;
+          case 'cos': result = Math.cos(currentNum); break;
+          case 'sqrt': result = Math.sqrt(currentNum); break;
+          case 'pow': result = Math.pow(currentNum, 2); break;
+          case 'log': result = Math.log10(currentNum); break;
+        }
+        
+        display.value = Number(result.toFixed(8)).toString();
+        isCalculated = true;
+      } catch (e) {
+        display.value = 'Erro';
+      }
+    }
+
+    // Calcular Resultado
+    function calculate() {
+      try {
+        // Substituição para avaliação segura do JS
+        let expression = display.value;
+        let result = Function('"use strict"; return (' + expression + ')')();
+
+        if (isNaN(result) || !isFinite(result)) {
+          display.value = 'Erro';
+        } else {
+          // Limita casas decimais longas
+          display.value = Number(result.toFixed(8)).toString();
+        }
+        isCalculated = true;
+      } catch (e) {
+        display.value = 'Erro';
+      }
+    }
+  </script>
+</body>
+</html>
